@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Newton's 3rd Law | Collision Lab</title>
+    <style>
+        :root {
+            --action-color: #ef4444;
+            --reaction-color: #3b82f6;
+            --ui-bg: #f8fafc;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', sans-serif;
+            background-color: #e2e8f0;
+            color: #1e293b;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        /* 1. Theory Card */
+        .theory-card {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            max-width: 450px;
+            margin-bottom: 25px;
+            border-bottom: 8px solid var(--action-color);
+            box-shadow: 0 10px 15px rgba(0,0,0,0.1);
+            cursor: pointer;
+        }
+
+        .law-box {
+            background: #fff1f2;
+            padding: 15px;
+            border-radius: 12px;
+            font-weight: bold;
+            text-align: center;
+            font-size: 1.1rem;
+            margin: 10px 0;
+            border: 2px dashed var(--action-color);
+        }
+
+        /* 2. Collision Stage */
+        #stage {
+            width: 500px;
+            height: 200px;
+            background: white;
+            border: 5px solid #1e293b;
+            border-radius: 25px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        .ball {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            position: absolute;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            border: 3px solid #000;
+            transition: left 0.6s cubic-bezier(0.17, 0.67, 0.83, 0.67);
+        }
+
+        #ball-a { background: var(--action-color); left: 50px; }
+        #ball-b { background: var(--reaction-color); left: 390px; }
+
+        .force-arrow {
+            position: absolute;
+            font-size: 2rem;
+            display: none;
+            font-weight: bold;
+        }
+
+        /* 3. Controls */
+        .controls {
+            margin-top: 25px;
+            width: 500px;
+            text-align: center;
+        }
+
+        button {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            border: none;
+            transition: 0.3s;
+        }
+
+        .btn-collide { background: #1e293b; color: white; width: 100%; }
+        .btn-collide:hover { background: #334155; }
+
+        /* 4. Navigation */
+        #next-step {
+            display: none;
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .link-btn {
+            background: #10b981;
+            color: white;
+            padding: 15px 40px;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: bold;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="theory-card" onclick="speak(this.innerText)">
+        <h2 style="margin: 0;">Newton's 3rd Law</h2>
+        <div class="law-box">Action = Reaction</div>
+        <p>This law means forces <b>always</b> come in pairs. If Object A pushes Object B, Object B pushes back with the <b>exact same</b> amount of force!</p>
+        <p style="font-size: 0.9rem; color: #64748b;">(They move in <b>Opposite Directions</b> afterward.)</p>
+    </div>
+
+    
+
+    <div id="stage">
+        <div id="arrow-left" class="force-arrow" style="left: 180px; color: var(--action-color);">⬅️</div>
+        <div id="arrow-right" class="force-arrow" style="left: 260px; color: var(--reaction-color);">➡️</div>
+
+        <div id="ball-a" class="ball">A</div>
+        <div id="ball-b" class="ball">B</div>
+    </div>
+
+    <div class="controls">
+        <button class="btn-collide" onclick="runCollision()">CRASH THE BALLS! 💥</button>
+        <p id="result-text" style="font-weight: bold; margin-top: 15px; min-height: 25px;"></p>
+    </div>
+
+    <div id="next-step">
+        <p onclick="speak(this.innerText)">You have mastered all 3 Laws!</p>
+        <a href="quiz.html" class="link-btn">TAKE THE FINAL TEST ➔</a>
+    </div>
+
+<script>
+    function speak(t) {
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(new SpeechSynthesisUtterance(t));
+    }
+
+    function runCollision() {
+        const ballA = document.getElementById('ball-a');
+        const ballB = document.getElementById('ball-b');
+        const arrowL = document.getElementById('arrow-left');
+        const arrowR = document.getElementById('arrow-right');
+        const result = document.getElementById('result-text');
+
+        // Reset positions
+        ballA.style.transition = "left 0.5s ease-in";
+        ballB.style.transition = "left 0.5s ease-in";
+        
+        // Phase 1: Move to center (The Crash)
+        ballA.style.left = "215px";
+        ballB.style.left = "225px";
+
+        setTimeout(() => {
+            // Show Force Arrows
+            arrowL.style.display = "block";
+            arrowR.style.display = "block";
+            result.innerText = "IMPACT! Action (Red) = Reaction (Blue)";
+            speak("Impact! The balls push each other with equal force.");
+
+            // Phase 2: Bounce Back (The Reaction)
+            setTimeout(() => {
+                ballA.style.transition = "left 0.8s ease-out";
+                ballB.style.transition = "left 0.8s ease-out";
+                ballA.style.left = "20px";
+                ballB.style.left = "420px";
+                
+                arrowL.style.display = "none";
+                arrowR.style.display = "none";
+                
+                document.getElementById('next-step').style.display = "block";
+            }, 600);
+        }, 500);
+    }
+</script>
+</body>
+</html>

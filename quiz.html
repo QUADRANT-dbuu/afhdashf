@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Physics Mastery Quiz</title>
+    <style>
+        :root {
+            --correct: #22c55e;
+            --wrong: #ef4444;
+            --dark: #0f172a;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', sans-serif;
+            background-color: #f1f5f9;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .quiz-card {
+            background: white;
+            width: 90%;
+            max-width: 500px;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .progress-container {
+            width: 100%;
+            background: #e2e8f0;
+            height: 10px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        #progress-bar {
+            width: 0%;
+            height: 100%;
+            background: #3b82f6;
+            border-radius: 5px;
+            transition: 0.3s;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            min-height: 60px;
+        }
+
+        .options-grid {
+            display: grid;
+            gap: 10px;
+        }
+
+        .option-btn {
+            padding: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            background: white;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: 0.2s;
+        }
+
+        .option-btn:hover { background: #f8fafc; border-color: #3b82f6; }
+
+        #feedback-msg {
+            margin-top: 20px;
+            font-weight: bold;
+            height: 25px;
+        }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <h2 onclick="speak(this.innerText)">Newton's Laws: Final Quiz</h2>
+
+    <div class="quiz-card" id="quiz-box">
+        <div class="progress-container">
+            <div id="progress-bar"></div>
+        </div>
+
+        <div id="game-content">
+            <p id="q-text" class="question-text">Loading...</p>
+            <div id="options" class="options-grid"></div>
+            <p id="feedback-msg"></p>
+        </div>
+
+        <div id="result-screen" class="hidden">
+            <h1 id="score-text">0/0</h1>
+            <p id="final-msg"></p>
+            <button onclick="location.reload()" style="padding:10px 20px; border-radius:10px; cursor:pointer;">TRY AGAIN</button>
+            <br><br>
+            <a href="index.html" style="text-decoration:none; color:#3b82f6; font-weight:bold;">🏠 Back to Home</a>
+        </div>
+    </div>
+
+<script>
+    const questions = [
+        {
+            q: "A soccer ball stays on the grass until you kick it. Which law is this?",
+            options: ["1st Law (Inertia)", "2nd Law (F=ma)", "3rd Law (Action/Reaction)"],
+            correct: 0,
+            tip: "Objects like to keep doing what they are already doing!"
+        },
+        {
+            q: "If you double the Force on a box, what happens to the Acceleration?",
+            options: ["It stops", "It doubles", "It stays same"],
+            correct: 1,
+            tip: "Force and Acceleration are best friends (proportional)!"
+        },
+        {
+            q: "A bird pushes air down with wings to fly up. This is...",
+            options: ["1st Law", "2nd Law", "3rd Law"],
+            correct: 2,
+            tip: "Opposite directions mean a pair of forces!"
+        }
+    ];
+
+    let currentIdx = 0;
+    let score = 0;
+
+    function speak(t) {
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(new SpeechSynthesisUtterance(t));
+    }
+
+    function loadQuestion() {
+        const q = questions[currentIdx];
+        document.getElementById('q-text').innerText = q.q;
+        document.getElementById('progress-bar').style.width = ((currentIdx / questions.length) * 100) + "%";
+        
+        const optionsDiv = document.getElementById('options');
+        optionsDiv.innerHTML = "";
+        
+        q.options.forEach((opt, i) => {
+            const btn = document.createElement('button');
+            btn.className = "option-btn";
+            btn.innerText = opt;
+            btn.onclick = () => checkAnswer(i);
+            optionsDiv.appendChild(btn);
+        });
+
+        speak(q.q);
+    }
+
+    function checkAnswer(choice) {
+        const q = questions[currentIdx];
+        const feedback = document.getElementById('feedback-msg');
+        
+        if(choice === q.correct) {
+            score++;
+            feedback.innerText = "✅ Correct!";
+            feedback.style.color = "var(--correct)";
+            speak("Correct! " + q.tip);
+        } else {
+            feedback.innerText = "❌ Wrong!";
+            feedback.style.color = "var(--wrong)";
+            speak("Not quite. Remember: " + q.tip);
+        }
+
+        // Wait a bit, then move to next
+        setTimeout(() => {
+            feedback.innerText = "";
+            currentIdx++;
+            if(currentIdx < questions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }, 2000);
+    }
+
+    function showResults() {
+        document.getElementById('game-content').classList.add('hidden');
+        document.getElementById('result-screen').classList.remove('hidden');
+        document.getElementById('progress-bar').style.width = "100%";
+        
+        const scoreText = document.getElementById('score-text');
+        scoreText.innerText = `Score: ${score} / ${questions.length}`;
+        
+        if(score === questions.length) {
+            document.getElementById('final-msg').innerText = "🏆 You are a Physics Master!";
+            speak("Amazing! You got a perfect score.");
+        } else {
+            document.getElementById('final-msg').innerText = "Keep practicing! You are getting better.";
+            speak("Good job! Keep practicing to get a perfect score.");
+        }
+    }
+
+    // Start
+    loadQuestion();
+</script>
+</body>
+</html>
